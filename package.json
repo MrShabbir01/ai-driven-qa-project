@@ -1,0 +1,28 @@
+{
+  "name": "ai-driven-qa-project",
+  "version": "1.0.0",
+  "description": "AI-assisted QA project for the Toolshop application",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MrShabbir01/ai-driven-qa-project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/MrShabbir01/ai-driven-qa-project/issues"
+  },
+  "homepage": "https://github.com/MrShabbir01/ai-driven-qa-project#readme",
+  "devDependencies": {
+    "@openai/codex": "^0.179.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
+  }
+}
