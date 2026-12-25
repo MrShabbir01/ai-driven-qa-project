@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/MrShabbir01/ai-driven-qa-project#readme",
   "devDependencies": {
+    "@github/copilot": "^1.0.129",
     "@openai/codex": "^0.179.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12"
