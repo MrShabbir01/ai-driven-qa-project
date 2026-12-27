@@ -1,0 +1,186 @@
+name: Playwright Tests
+
+on:
+  push:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+env:
+  TOOLSHOP_BASE_URL: ${{ vars.TOOLSHOP_BASE_URL || 'https://practicesoftwaretesting.com' }}
+  TOOLSHOP_API_BASE_URL: ${{ vars.TOOLSHOP_API_BASE_URL || 'https://api.practicesoftwaretesting.com' }}
+  ACCESSIBILITY_TEST_PATTERN: >-
+    Home page has no serious or critical axe violations|Login page has no serious or critical axe violations|Registration page has no serious or critical axe violations|Combination Pliers page has no serious or critical axe violations|Contact page has no serious or critical axe violations
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check credential availability
+        id: credentials
+        shell: bash
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          TOOLSHOP_USER_EMAIL: ${{ github.event_name == 'push' && secrets.TOOLSHOP_USER_EMAIL || '' }}
+          TOOLSHOP_USER_PASSWORD: ${{ github.event_name == 'push' && secrets.TOOLSHOP_USER_PASSWORD || '' }}
+          TOOLSHOP_USER2_EMAIL: ${{ github.event_name == 'push' && secrets.TOOLSHOP_USER2_EMAIL || '' }}
+          TOOLSHOP_USER2_PASSWORD: ${{ github.event_name == 'push' && secrets.TOOLSHOP_USER2_PASSWORD || '' }}
+          TOOLSHOP_USER_DISPLAY_NAME: ${{ github.event_name == 'push' && secrets.TOOLSHOP_USER_DISPLAY_NAME || '' }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" &&
+            -n "$TOOLSHOP_USER_EMAIL" &&
+            -n "$TOOLSHOP_USER_PASSWORD" &&
+            -n "$TOOLSHOP_USER2_EMAIL" &&
+            -n "$TOOLSHOP_USER2_PASSWORD" &&
+            -n "$TOOLSHOP_USER_DISPLAY_NAME" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+      - name: Run full Playwright suite
+        id: full_suite
+        if: steps.credentials.outputs.available == 'true'
+        env:
+          TOOLSHOP_USER_EMAIL: ${{ secrets.TOOLSHOP_USER_EMAIL }}
+          TOOLSHOP_USER_PASSWORD: ${{ secrets.TOOLSHOP_USER_PASSWORD }}
+          TOOLSHOP_USER2_EMAIL: ${{ secrets.TOOLSHOP_USER2_EMAIL }}
+          TOOLSHOP_USER2_PASSWORD: ${{ secrets.TOOLSHOP_USER2_PASSWORD }}
+          TOOLSHOP_USER_DISPLAY_NAME: ${{ secrets.TOOLSHOP_USER_DISPLAY_NAME }}
+          TOOLSHOP_AUTH_SETUP_ENABLED: 'true'
+        run: npm test -- --grep-invert "$ACCESSIBILITY_TEST_PATTERN"
+      - name: Run credential-free Playwright suite
+        id: credential_free_suite
+        if: steps.credentials.outputs.available != 'true'
+        env:
+          TOOLSHOP_AUTH_SETUP_ENABLED: 'false'
+        run: >-
+          npm test -- --grep-invert
+          "$ACCESSIBILITY_TEST_PATTERN|API login authorizes the documented current-user read|Two accounts receive their own favorites collection state"
+      - uses: actions/upload-artifact@v4
+        id: functional_report
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+      - name: Summarize functional UI/API checks
+        if: always()
+        shell: bash
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          CREDENTIALS_AVAILABLE: ${{ steps.credentials.outputs.available }}
+          FULL_SUITE_OUTCOME: ${{ steps.full_suite.outcome }}
+          CREDENTIAL_FREE_SUITE_OUTCOME: ${{ steps.credential_free_suite.outcome }}
+          REPORT_OUTCOME: ${{ steps.functional_report.outcome }}
+        run: |
+          {
+            echo "## Functional UI/API test gate (blocking)"
+            if [[ "$FULL_SUITE_OUTCOME" == "success" || "$FULL_SUITE_OUTCOME" == "failure" ]]; then
+              echo "Authenticated full-suite command outcome: **$FULL_SUITE_OUTCOME**."
+            elif [[ "$CREDENTIAL_FREE_SUITE_OUTCOME" == "success" || "$CREDENTIAL_FREE_SUITE_OUTCOME" == "failure" ]]; then
+              echo "Credential-free functional command outcome: **$CREDENTIAL_FREE_SUITE_OUTCOME**."
+            else
+              echo "Functional test command did not run; inspect earlier workflow steps."
+            fi
+            echo "Functional test failures remain blocking. HTML report upload outcome: **${REPORT_OUTCOME:-not run}** (`playwright-report`)."
+            echo
+            echo "## Credential-dependent checks"
+            if [[ "$CREDENTIALS_AVAILABLE" == "true" ]]; then
+              if [[ "$FULL_SUITE_OUTCOME" == "success" ]]; then
+                echo "Status: enabled and executed. See the Playwright report for results."
+              elif [[ "$FULL_SUITE_OUTCOME" == "failure" ]]; then
+                echo "Status: enabled and attempted, but the full-suite command failed. See the Playwright report."
+              else
+                echo "Status: credentials are available, but the full suite did not run. Check earlier workflow steps."
+              fi
+            else
+              echo "Status: **BLOCKED / NOT RUN**."
+              if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+                echo "Credentials are intentionally withheld from pull-request code."
+              else
+                echo "Required GitHub Secrets are unavailable; no account credentials were used."
+              fi
+              echo
+              echo "Not run: the credentialed API login/current-user test, two-account favorites test, and authenticated UI setup/identity tests."
+              if [[ "$CREDENTIAL_FREE_SUITE_OUTCOME" == "success" || "$CREDENTIAL_FREE_SUITE_OUTCOME" == "failure" ]]; then
+                echo "The credential-free test selection was invoked; this is not full-suite validation."
+              else
+                echo "The credential-free test selection did not run. Check earlier workflow steps."
+              fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  accessibility:
+    name: Accessibility smoke tests (non-blocking)
+    runs-on: ubuntu-latest
+    # Keep only this isolated accessibility job non-blocking.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run five accessibility tests
+        id: accessibility_tests
+        shell: bash
+        env:
+          TOOLSHOP_AUTH_SETUP_ENABLED: 'false'
+        run: |
+          set +e
+          npx playwright test --project=chromium --retries=0 --grep "$ACCESSIBILITY_TEST_PATTERN"
+          exit_code=$?
+          echo "exit_code=$exit_code" >> "$GITHUB_OUTPUT"
+          exit "$exit_code"
+      - uses: actions/upload-artifact@v4
+        id: accessibility_report
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: playwright-accessibility-report
+          path: playwright-report/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Summarize accessibility results
+        if: always()
+        shell: bash
+        env:
+          TEST_OUTCOME: ${{ steps.accessibility_tests.outcome }}
+          TEST_EXIT_CODE: ${{ steps.accessibility_tests.outputs.exit_code }}
+          REPORT_OUTCOME: ${{ steps.accessibility_report.outcome }}
+        run: |
+          {
+            echo "## Accessibility smoke tests (non-blocking)"
+            echo "Test step outcome: **${TEST_OUTCOME:-not run}**; command exit code: **${TEST_EXIT_CODE:-unavailable}**."
+            if [[ "$TEST_OUTCOME" == "success" ]]; then
+              echo "All five selected accessibility tests passed."
+            elif [[ "$TEST_OUTCOME" == "failure" ]]; then
+              echo "One or more accessibility tests failed. Failures remain failures (not passed or flaky); see the test-step log and HTML artifact."
+            else
+              echo "Accessibility tests did not execute; inspect setup and browser-install steps."
+            fi
+            echo
+            echo "Known external defects documented in B6 (reference only; not assumed to have reproduced in this run):"
+            echo "- B6-A11Y-001: Language selector accessible name does not include its visible text."
+            echo "- B6-A11Y-002: Password visibility buttons on Login and Registration lack an accessible name."
+            echo "- B6-A11Y-003: Invalid list structure on Home and Registration."
+            echo "- B6-A11Y-004: Related-product links are below the documented target-size minimum."
+            echo
+            echo "HTML report artifact upload outcome: **${REPORT_OUTCOME:-not run}** (`playwright-accessibility-report`)."
+          } >> "$GITHUB_STEP_SUMMARY"
