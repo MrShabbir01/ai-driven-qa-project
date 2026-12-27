@@ -30,6 +30,7 @@ Severity values are proposed for owner review; they are not automatically derive
 **Page:** Power Tools category  
 **Observed URL:** `https://with-bugs.practicesoftwaretesting.com/#/category/power-tools`  
 **SRS:** `FR-CAT-020` (P2)  
+**Github Issue Link:** 'https://github.com/MrShabbir01/ai-driven-qa-project/issues/1' 
 **Test case:** `TC-UI-CAT-021` (Ready)  
 **Proposed severity:** Medium
 
@@ -64,7 +65,8 @@ The screenshot establishes the page, URL and selected filter. The empty listing 
 **Environment:** Buggy Toolshop  
 **Product:** Combination Pliers  
 **Observed URL in screenshot:** `https://with-bugs.practicesoftwaretesting.com/#/product/1`  
-**SRS:** `FR-PROD-014` (P1)  
+**SRS:** `FR-PROD-014` (P1) 
+**Github Issue Link:** 'https://github.com/MrShabbir01/ai-driven-qa-project/issues/2'  
 **Test case:** `TC-UI-PROD-019` (Blocked)  
 **Proposed severity:** Medium
 
@@ -97,6 +99,7 @@ This is a false error notification, not a confirmed failure to add the product. 
 **Product:** Combination Pliers  
 **Observed URL in screenshot:** `https://with-bugs.practicesoftwaretesting.com/#/product/1`  
 **SRS:** `FR-PROD-012` (P2)  
+**Github Issue Link:** 'https://github.com/MrShabbir01/ai-driven-qa-project/issues/3' 
 **Test case:** `TC-UI-PROD-014` (Ready)  
 **Proposed severity:** Medium
 
@@ -128,6 +131,7 @@ The owner reports that repeated clicks do not increase the quantity; it remains 
 **Control:** Home link in the top navigation bar  
 **Observed destination:** `https://with-bugs.practicesoftwaretesting.com/#/contact`  
 **SRS/test case:** No direct Home-navigation requirement or test case was identified in the reviewed SRS/test-case mapping.  
+**Github Issue Link:** 'https://github.com/MrShabbir01/ai-driven-qa-project/issues/4' 
 **Proposed severity:** Medium
 
 **Preconditions**
@@ -158,6 +162,7 @@ The screenshot proves the Contact destination state, but does not itself show th
 **Page:** My account  
 **Observed URL:** `https://with-bugs.practicesoftwaretesting.com/#/account`  
 **SRS:** `FR-ACCOUNT-003` (P1)  
+**Github Issue Link:** 'https://github.com/MrShabbir01/ai-driven-qa-project/issues/5' 
 **Test case:** `TC-UI-ACCOUNT-003` (Blocked)  
 **Proposed severity:** Medium
 
@@ -185,15 +190,3 @@ The owner confirms that the same registered account displays its username in the
 **Notes**
 `TC-UI-ACCOUNT-003` is marked Blocked in the current CSV. The manual observation is documented here, but the formal test case must not be marked executed without resolving its blocked preconditions. Confirm the exact expected username (`Jack Howe`) for the account used.
 
-## Submission checklist
-
-- [ ] Owner reviews and approves the five defect descriptions and proposed severities.
-- [ ] Add the missing BUG-002 popup screenshot to `evidence/`.
-- [ ] Add the missing BUG-003 plus-button screenshot to `evidence/`.
-- [ ] Confirm the exact account username for BUG-005 is `Jack Howe`.
-- [ ] Reconcile `/product/1` with the approved Combination Pliers route for BUG-002 and BUG-003.
-- [ ] Attach one evidence image or trace to each GitHub Issue.
-- [ ] Create five GitHub Issues and replace issue-link placeholders in the repository's `docs/12-defect-summary.md`.
-- [ ] Update `docs/00-ai-usage-log.md` with the actual tool/model and owner review decisions.
-- [ ] Keep `TC-UI-PROD-019` and `TC-UI-ACCOUNT-003` marked Blocked until their execution preconditions are resolved.
-- [ ] Do not claim B9 complete until five reproducible defects have evidence attached and the issue links are recorded.
