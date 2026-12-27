@@ -1,7 +1,7 @@
 Feature: Product details acceptance criteria
   Combination Pliers and related product UI behavior from SRS v1.2.
   @FR-PROD-001 @P1
-  Scenario: The product page at `/product/01MAF7PY7D2MRRG7W0KAZJ9MQT` shall display the product name `Combination Pliers`
+  Scenario: The product page at `/product/01MAS04BQC4XSCRW5ZF7W2VGVC` shall display the product name `Combination Pliers`
     Given the recorded Combination Pliers product page is open
     When the visitor views the Combination Pliers product page
     Then the heading `Combination Pliers` is visible.

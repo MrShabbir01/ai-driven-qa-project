@@ -1,10 +1,10 @@
 Feature: Conditional non-functional acceptance criteria
   Conditional proposed NFR scenarios only; targets remain [verify] until evidence or human approval.
   @NFR-001 @P1 @verify
-  Scenario: [verify] On the agreed baseline client and network, Home (`/`), Login (`/auth/login`), Combination Pliers (`/product/01MAF7PY7D2MRRG7W0KAZJ9MQT`), Cart (`/checkout`), My account (`/account`), and Contact (`/contact`) shall each reach First Contentful Paint within 3 seconds at the 95th percentile over 30 cold navigations per page
+  Scenario: [verify] On the agreed baseline client and network, Home (`/`), Login (`/auth/login`), Combination Pliers (`/product/01MAS04BQC4XSCRW5ZF7W2VGVC`), Cart (`/checkout`), My account (`/account`), and Contact (`/contact`) shall each reach First Contentful Paint within 3 seconds at the 95th percentile over 30 cold navigations per page
     Given the proposed target has not been confirmed by the owner
     When the owner reviews the proposed method for NFR-001: browser performance entries for each of the six listed routes; pass if each page's measured p95 is ≤3 s over 30 cold runs, fail otherwise.
-    Then the proposed requirement remains conditional [verify]: On the agreed baseline client and network, Home (`/`), Login (`/auth/login`), Combination Pliers (`/product/01MAF7PY7D2MRRG7W0KAZJ9MQT`), Cart (`/checkout`), My account (`/account`), and Contact (`/contact`) shall each reach First Contentful Paint within 3 seconds at the 95th percentile over 30 cold navigations per page.
+    Then the proposed requirement remains conditional [verify]: On the agreed baseline client and network, Home (`/`), Login (`/auth/login`), Combination Pliers (`/product/01MAS04BQC4XSCRW5ZF7W2VGVC`), Cart (`/checkout`), My account (`/account`), and Contact (`/contact`) shall each reach First Contentful Paint within 3 seconds at the 95th percentile over 30 cold navigations per page.
     And no target is treated as approved and no result is claimed (OQ-NFR-01)
   @NFR-002 @P1 @verify
   Scenario: [verify] Each of the 17 selected in-scope API operations in Section 4 shall respond within 2 seconds at the 95th percentile under 10 concurrent clients

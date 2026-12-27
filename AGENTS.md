@@ -39,6 +39,14 @@
 - Do not add dependencies without explaining why and obtaining human approval.
 - Do not modify `playwright.config.js` or CI workflow unless the task explicitly includes it and the human approves the plan.
 
+## Page Object architecture
+- Use focused Page Object classes for application pages or clearly defined page areas.
+- A shared BasePage class is optional; introduce one only when reusable functionality justifies it.
+- Page Object constructors should accept `page` only unless an approved architectural decision requires otherwise.
+- Keep locators in their corresponding Page Objects.
+- Do not put test assertions inside Page Objects.
+- Keep authentication, API operations and test-data lifecycle in appropriate fixtures or service helpers rather than mixing them into UI Page Objects.
+
 ## Security and test data
 - Never commit credentials, API tokens, cookies, storage state, or other secrets.
 - Store local secrets in `.env`; keep `.env` ignored by Git.
@@ -46,6 +54,16 @@
 - Never use another user's account or modify/delete another user's data.
 - Prefer project-owned test accounts and data. Explain cleanup before implementing destructive operations.
 - Do not print secrets in logs, reports, screenshots, prompts, or test output.
+
+## Environment configuration
+- Use `TOOLSHOP_BASE_URL` for the normal Toolshop UI application URL.
+- Use `TOOLSHOP_API_BASE_URL` for the Toolshop API base URL.
+- Use `TOOLSHOP_USER_EMAIL` and `TOOLSHOP_USER_PASSWORD` for the dedicated test account.
+- Load local environment variables from `.env` using an approved mechanism compatible with the existing Node.js setup.
+- Validate required configuration and fail clearly when required variables are missing.
+- Never use real credentials as defaults or fallback values.
+- CI credentials must be supplied through GitHub Secrets.
+- Keep `.env.example` synchronized with the required variable names, using safe placeholders only.
 
 ## Working method
 1. Inspect relevant files and Git state before editing.

@@ -2,6 +2,7 @@
   "name": "ai-driven-qa-project",
   "version": "1.0.0",
   "description": "AI-assisted QA project for the Toolshop application",
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",

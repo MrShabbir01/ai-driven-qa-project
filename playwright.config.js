@@ -1,13 +1,30 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { requireToolshopBaseUrl } from './src/config/environment.js';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+const envFilePath = fileURLToPath(new URL('./.env', import.meta.url));
+if (existsSync(envFilePath)) {
+  process.loadEnvFile(envFilePath);
+}
+
+const baseURL = process.env.TOOLSHOP_BASE_URL
+  ? requireToolshopBaseUrl()
+  : undefined;
+const authenticationSetupFlag = process.env.TOOLSHOP_AUTH_SETUP_ENABLED?.trim().toLowerCase();
+if (authenticationSetupFlag && !['true', 'false'].includes(authenticationSetupFlag)) {
+  throw new Error('TOOLSHOP_AUTH_SETUP_ENABLED must be true or false.');
+}
+
+const authenticationSetupEnabled = authenticationSetupFlag === 'true';
+if (authenticationSetupEnabled && !baseURL) {
+  throw new Error('TOOLSHOP_BASE_URL is required when TOOLSHOP_AUTH_SETUP_ENABLED=true.');
+}
+
+const authenticationStorageStatePath = fileURLToPath(
+  new URL('./playwright/.auth/toolshop-user.json', import.meta.url),
+);
 
 /**
  * @see https://playwright.dev/docs/test-configuration
@@ -26,8 +43,7 @@ export default defineConfig({
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    ...(baseURL ? { baseURL } : {}),
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -35,18 +51,50 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    ...(authenticationSetupEnabled
+      ? [
+          {
+            name: 'auth-setup',
+            testMatch: /auth\.setup\.js/,
+            retries: 0,
+            use: {
+              ...devices['Desktop Chrome'],
+              trace: 'off',
+              screenshot: 'off',
+              video: 'off',
+            },
+          },
+          {
+            name: 'authenticated-chromium',
+            testMatch: '**/authenticated/**/*.spec.js',
+            dependencies: ['auth-setup'],
+            use: {
+              ...devices['Desktop Chrome'],
+              storageState: authenticationStorageStatePath,
+            },
+          },
+        ]
+      : []),
+    {
+      name: 'api',
+      testMatch: '**/api/**/*.spec.js',
+      retries: 0,
+    },
     {
       name: 'chromium',
+      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js'],
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js'],
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
+      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js'],
       use: { ...devices['Desktop Safari'] },
     },
 

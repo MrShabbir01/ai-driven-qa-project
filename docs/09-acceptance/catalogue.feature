@@ -62,7 +62,7 @@ Feature: Product catalogue acceptance criteria
   Scenario: Activating the `Combination Pliers` Home product card shall navigate to its recorded product route
     Given the Home catalogue displays the `Combination Pliers` product card
     When the visitor activates the `Combination Pliers` product card
-    Then the browser navigates to `/product/01MAF492C9PH2PM2R6V3N749TP`.
+    Then the browser navigates to `/product/01MAS04BQC4XSCRW5ZF7W2VGVC`.
   @FR-CAT-014 @P2
   Scenario: The Home catalogue shall show pagination controls labelled `«`, `1`, `2`, `3`, `4`, `5`, and `»` in the recorded listing
     Given the recorded Home first-page listing is displayed
