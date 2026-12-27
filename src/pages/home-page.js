@@ -44,4 +44,20 @@ export class HomePage {
   productHeading(name) {
     return this.page.getByRole('heading', { name, exact: true });
   }
+
+  productCardLink(name) {
+    return this.page.getByRole('link', { name: new RegExp(name) });
+  }
+
+  waitForProductCards(timeoutMs = DEFAULT_PAGE_READINESS_TIMEOUT_MS) {
+    return this.page
+      .locator('a[href^="/product/"]')
+      .first()
+      .waitFor({ state: 'visible', timeout: timeoutMs });
+  }
+
+  async openProductByName(name, timeoutMs = DEFAULT_PAGE_READINESS_TIMEOUT_MS) {
+    await this.waitForProductCards(timeoutMs);
+    await this.productCardLink(name).first().click();
+  }
 }

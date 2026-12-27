@@ -12,15 +12,29 @@ export class ProductPage {
     this.categoryBadge = page.getByLabel('category', { exact: true });
     this.brandBadge = page.getByText('ForgeFlex Tools', { exact: true });
     this.price = page.getByText('$14.15', { exact: true });
-    this.quantityInput = page.getByLabel('Quantity');
+    this.quantityInput = page.getByLabel('Quantity', { exact: true });
+    this.decreaseQuantityButton = page.getByRole('button', {
+      name: 'Decrease quantity',
+      exact: true,
+    });
+    this.increaseQuantityButton = page.getByRole('button', {
+      name: 'Increase quantity',
+      exact: true,
+    });
+    this.productImage = page.getByRole('img', {
+      name: 'Combination Pliers',
+      exact: true,
+    });
     this.specificationsHeading = page.getByRole('heading', {
       name: 'Specifications',
       exact: true,
     });
   }
 
-  goto() {
-    return this.page.goto(COMBINATION_PLIERS_ROUTE);
+  async goto(timeoutMs = DEFAULT_PAGE_READINESS_TIMEOUT_MS) {
+    const response = await this.page.goto(COMBINATION_PLIERS_ROUTE);
+    await this.waitUntilReady(timeoutMs);
+    return response;
   }
 
   waitUntilReady(timeoutMs = DEFAULT_PAGE_READINESS_TIMEOUT_MS) {
@@ -29,5 +43,9 @@ export class ProductPage {
 
   visibleText(text) {
     return this.page.getByText(text, { exact: true });
+  }
+
+  relatedProductHeading(name) {
+    return this.page.getByRole('heading', { name, exact: true });
   }
 }

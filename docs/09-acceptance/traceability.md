@@ -192,3 +192,25 @@ These framework checks trace to the B5-D2 test-data lifecycle task and the safeg
 | The error combiner retains synthetic test and finalization failures | B5-D2 Phase 1; ADR-0002 failure-handling safeguard | Exercises synthetic local errors only; no cleanup callback or network operation is implemented. |
 
 No resource creation, deletion, cleanup, server-side ownership verification, or live state-changing operation is implemented or covered by these tests. Phase 2 remains blocked on the evidence and human approvals defined in ADR-0002.
+
+## B6 automated test-file traceability
+
+This section records the B6 automated test files and their mapped SRS v1.2 requirement IDs without modifying the B2 coverage summary above.
+
+| Test file | Test count | Mapped SRS IDs | Scope / notes |
+|---|---:|---|---|
+| `tests/ui/authentication.spec.js` | 19 | `FR-AUTH-001`, `FR-AUTH-002`, `FR-AUTH-003`, `FR-AUTH-006`, `FR-AUTH-008`, `FR-AUTH-009`, `FR-AUTH-010`, `FR-AUTH-011`, `FR-AUTH-012`, `FR-AUTH-013`, `FR-AUTH-014`, `FR-AUTH-015`, `FR-AUTH-016`, `FR-AUTH-017`, `FR-AUTH-018`, `FR-AUTH-019`, `FR-AUTH-020`, `FR-AUTH-024`, `FR-AUTH-031` | `@P1` read-only UI checks; passed on Chromium, Firefox, and WebKit. |
+| `tests/ui/catalogue.spec.js` | 8 | `FR-CAT-001`, `FR-CAT-002`, `FR-CAT-010`, `FR-CAT-013`, `FR-CAT-015`, `FR-CAT-016`, `FR-CAT-017` | `@P1` read-only UI checks (`FR-CAT-001` has 2 tests); passed on Chromium, Firefox, and WebKit. |
+| `tests/ui/product-details.spec.js` | 9 | `FR-PROD-001`, `FR-PROD-002`, `FR-PROD-003`, `FR-PROD-004`, `FR-PROD-006`, `FR-PROD-007`, `FR-PROD-009`, `FR-PROD-010` | `@P1` read-only UI checks (`FR-PROD-010` has 2 tests); `FR-PROD-009` uses verified live spacing (`200mm`, `2years`, `340g`) per `B6-R1-001`; 27/27 passed across Chromium, Firefox, and WebKit. |
+| `tests/ui/contact.spec.js` | 6 | `FR-CONTACT-001`, `FR-CONTACT-003`, `FR-CONTACT-005`, `FR-CONTACT-006`, `FR-CONTACT-007`, `FR-CONTACT-011` | `@P1` read-only UI checks; passed on Chromium, Firefox, and WebKit. |
+| `tests/ui/e2e-browse-journey.spec.js` | 1 | `FR-CAT-001`, `FR-CAT-003`, `FR-CAT-013`, `FR-PROD-001`, `FR-PROD-003`, `FR-PROD-004`, `FR-PROD-009`, `FR-PROD-010`, `FR-PROD-011`, `FR-PROD-012`, `FR-PROD-017` | `@P1` read-only E2E browse journey; passed on Chromium, Firefox, and WebKit. |
+| `tests/ui/isolation.spec.js` | 1 | None (B6 / ADR-0002 browser-context isolation) | Verifies client-side browser-context isolation only; passed on Chromium. |
+| `tests/ui/accessibility.spec.js` | 5 | `NFR-006` (conditional smoke target) | 5 per-page `@axe-core/playwright` scans; 0/5 passing due to 4 genuine external Toolshop defects (`B6-A11Y-001`–`B6-A11Y-004`). |
+| `tests/api/openapi-contract.spec.js` | 17 | `API-001`–`API-017` | Static OpenAPI contract checks against `docs/evidence/openapi.json`; 17/17 passed. |
+| `tests/api/authentication-api.spec.js` | 2 | `API-001`, `API-003` | Runtime API checks (login + `/users/me` `200`, unauthenticated `/users/me` `401`); 2/2 passed. |
+| `tests/api/products-api.spec.js` | 7 | `API-004`, `API-005`, `API-006`, `API-007` | Runtime read-only product API checks; 7/7 passed. |
+| `tests/api/reference-api.spec.js` | 3 | `API-014`, `API-016`, plus supplemental `GET /brands` (non-SRS) | 2 SRS-backed unauthenticated `401` checks + 1 supplemental `GET /brands` check; 3/3 passed. |
+| `tests/api/favorites-isolation-api.spec.js` | 1 | None (supplemental non-SRS; OpenAPI `getFavorites`) | Account-specific `GET /favorites` collection verification (`B6-R1-002`); does not prove cross-account individual-resource isolation; 1/1 passed. |
+| `tests/authenticated/account-identity.spec.js` | 1 | `FR-AUTH-029`, `FR-AUTH-030`, `FR-ACCOUNT-001` | Opt-in (`authenticated-chromium`); verifies `TOOLSHOP_USER_DISPLAY_NAME` against `/account` UI and `GET /users/me` in memory; passed (`2/2` with `tests/auth.setup.js`). |
+
+Excluded from the 49 UI / 30 Toolshop API counts (10 individual tests total): `tests/api/test-data-lifecycle.spec.js` (6 local framework tests), `tests/auth.setup.js` (1 opt-in UI setup), `tests/authenticated/account-identity.spec.js` (1 opt-in identity verification test), and `tests/example.spec.js` (2 Playwright.dev starter tests).

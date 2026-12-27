@@ -82,19 +82,19 @@ export default defineConfig({
     },
     {
       name: 'chromium',
-      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js'],
+      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js', '**/authenticated/**/*.spec.js'],
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
-      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js'],
+      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js', '**/authenticated/**/*.spec.js'],
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
-      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js'],
+      testIgnore: [/auth\.setup\.js/, '**/api/**/*.spec.js', '**/authenticated/**/*.spec.js'],
       use: { ...devices['Desktop Safari'] },
     },
 

@@ -43,6 +43,10 @@ export class ToolshopApiClient {
     });
   }
 
+  getCurrentUserWithoutAuth() {
+    return this.#request.get('/users/me');
+  }
+
   loginCustomer(email, password) {
     const validEmail = requireNonEmptyString(email, 'email');
     const validPassword = requireNonEmptyString(password, 'password');
@@ -55,8 +59,55 @@ export class ToolshopApiClient {
     });
   }
 
-  getProducts() {
-    return this.#request.get('/products');
+  getProducts(params) {
+    return params ? this.#request.get('/products', { params }) : this.#request.get('/products');
+  }
+
+  searchProducts(query, page) {
+    const validQuery = requireNonEmptyString(query, 'query');
+    const params = page !== undefined ? { q: validQuery, page } : { q: validQuery };
+    return this.#request.get('/products/search', { params });
+  }
+
+  getProduct(productId) {
+    const encodedProductId = requirePathSegment(productId, 'productId');
+    return this.#request.get(`/products/${encodedProductId}`);
+  }
+
+  getProductSpecs(productId) {
+    const encodedProductId = requirePathSegment(productId, 'productId');
+    return this.#request.get(`/products/${encodedProductId}/specs`);
+  }
+
+  getBrands() {
+    return this.#request.get('/brands');
+  }
+
+  getFavorites(accessToken) {
+    const validToken = requireNonEmptyString(accessToken, 'accessToken');
+    return this.#request.get('/favorites', {
+      headers: {
+        Authorization: `Bearer ${validToken}`,
+      },
+    });
+  }
+
+  getFavorite(accessToken, favoriteId) {
+    const validToken = requireNonEmptyString(accessToken, 'accessToken');
+    const encodedFavoriteId = requirePathSegment(favoriteId, 'favoriteId');
+    return this.#request.get(`/favorites/${encodedFavoriteId}`, {
+      headers: {
+        Authorization: `Bearer ${validToken}`,
+      },
+    });
+  }
+
+  getInvoicesWithoutAuth() {
+    return this.#request.get('/invoices');
+  }
+
+  logoutWithoutAuth() {
+    return this.#request.get('/users/logout');
   }
 
   createCart() {

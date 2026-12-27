@@ -45,6 +45,22 @@ export function requireToolshopCredentials(environment = process.env) {
   };
 }
 
+export function requireToolshopUserDisplayName(environment = process.env) {
+  return requiredValue('TOOLSHOP_USER_DISPLAY_NAME', environment);
+}
+
+export function requireToolshopSecondaryCredentials(environment = process.env) {
+  const password = environment.TOOLSHOP_USER2_PASSWORD;
+  if (typeof password !== 'string' || password.trim() === '') {
+    throw new Error('TOOLSHOP_USER2_PASSWORD is required.');
+  }
+
+  return {
+    email: requiredValue('TOOLSHOP_USER2_EMAIL', environment),
+    password,
+  };
+}
+
 export function requireToolshopApiBaseUrl(environment = process.env) {
   return requiredHttpUrl('TOOLSHOP_API_BASE_URL', environment);
 }
